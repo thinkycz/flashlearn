@@ -9,8 +9,8 @@ import ApplicationLogo from '@/Components/ApplicationLogo.vue';
             <div class="grid gap-8 md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr]">
                 <div>
                     <Link :href="route('home')" class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--app-primary)] text-white">
-                            <ApplicationLogo class="h-5 w-5" />
+                        <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/5 p-1 ring-1 ring-white/10">
+                            <ApplicationLogo class="h-full w-full" />
                         </span>
                         <span class="text-lg font-black tracking-tight text-white">FlashLearn</span>
                     </Link>

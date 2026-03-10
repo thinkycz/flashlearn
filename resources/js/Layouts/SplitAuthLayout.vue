@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import Navbar from '@/Components/Navbar.vue';
 import Footer from '@/Components/Footer.vue';
+import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 
 defineProps({
     title: String,
@@ -21,6 +22,15 @@ defineProps({
                         <div class="absolute inset-0 app-grid-bg opacity-20"></div>
                         <div class="absolute inset-0 app-hero-glow"></div>
                         <div class="relative z-10">
+                            <div class="mb-8 inline-flex items-center gap-4 rounded-[26px] border border-white/15 bg-white/10 px-5 py-4 backdrop-blur">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-[#07161d]/30 p-1 ring-1 ring-white/10">
+                                    <ApplicationLogo class="h-full w-full" />
+                                </div>
+                                <div>
+                                    <p class="text-xs font-black uppercase tracking-[0.26em] text-white/80">FlashLearn</p>
+                                    <p class="mt-1 text-sm font-medium text-white/80">Focused recall, built around every card.</p>
+                                </div>
+                            </div>
                             <div class="mb-8 overflow-hidden rounded-3xl shadow-2xl shadow-slate-950/30">
                                 <img
                                     class="h-64 w-full object-cover"

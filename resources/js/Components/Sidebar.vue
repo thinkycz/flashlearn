@@ -1,5 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 
 const page = usePage();
 
@@ -11,6 +12,16 @@ const isActive = (path) => {
 
 <template>
     <aside class="hidden w-72 flex-col gap-8 pt-2 lg:flex">
+        <Link :href="route('home')" class="flex items-center gap-3 rounded-[28px] border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-4">
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/5 p-1 ring-1 ring-white/10">
+                <ApplicationLogo class="h-full w-full" />
+            </div>
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--app-secondary)]">FlashLearn</p>
+                <p class="mt-1 text-sm font-medium text-[var(--app-text-muted)]">Study with a cleaner system.</p>
+            </div>
+        </Link>
+
         <div>
             <p class="px-4 text-xs font-bold uppercase tracking-[0.2em] text-[var(--app-text-muted)]">Main menu</p>
             <nav class="mt-4 space-y-2 rounded-[28px] border border-[var(--app-border)] bg-[var(--app-surface)] p-3">

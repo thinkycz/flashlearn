@@ -38,87 +38,90 @@ const testimonials = [
 
         <main class="pt-32 pb-20">
             <!-- Hero Section -->
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-16">
-                
-                <!-- Left Content -->
-                <div class="lg:w-1/2 flex flex-col items-start text-left">
-                    <div class="mb-8 inline-flex items-center gap-2 rounded-full bg-primary/20 px-4 py-1.5 text-primary">
-                        <span class="material-symbols-outlined text-sm">auto_awesome</span>
-                        New! AI DECK GENERATOR
-                    </div>
-
-                    <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
-                        Learn <br class="hidden sm:block" />
-                        anything with <br />
-                        <span class="bg-gradient-to-r from-[#61c8ff] to-[#0da6f2] bg-clip-text text-transparent">flashcards</span>
-                    </h1>
-
-                    <p class="mb-10 max-w-lg text-lg font-medium leading-relaxed app-muted">
-                        Join a community of 5 million learners sharing over 1 million decks. Master any subject with active recall and spaced repetition.
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-                        <Link :href="route('register')" class="app-button-primary inline-flex w-full justify-center gap-2 px-8 py-4 text-center text-lg sm:w-auto">
-                            Start Learning Now
-                            <span class="material-symbols-outlined text-xl">arrow_forward</span>
-                        </Link>
-                        <Link :href="route('public.decks.index')" class="app-button-secondary w-full px-8 py-4 text-center text-lg sm:w-auto">
-                            Browse Decks
-                        </Link>
-                    </div>
-                    
-                    <div class="mt-8 flex items-center gap-4">
-                        <div class="flex -space-x-3">
-                            <div class="w-10 h-10 rounded-full border-2 border-[#111827] bg-[#2DD4BF] flex items-center justify-center font-bold text-teal-900 text-sm">A</div>
-                            <div class="w-10 h-10 rounded-full border-2 border-[#111827] bg-[#818CF8] flex items-center justify-center font-bold text-indigo-900 text-sm">M</div>
-                            <div class="w-10 h-10 rounded-full border-2 border-[#111827] bg-[#F472B6] flex items-center justify-center font-bold text-pink-900 text-sm">C</div>
-                            <div class="w-10 h-10 rounded-full border-2 border-[#111827] bg-[#34D399] flex items-center justify-center font-bold text-emerald-900 text-sm">D</div>
+            <section class="relative overflow-hidden px-4 sm:px-6 lg:px-8">
+                <div class="pointer-events-none absolute inset-x-0 top-[-12rem] h-[42rem] bg-[radial-gradient(circle_at_50%_38%,rgba(13,166,242,0.18)_0%,rgba(16,28,34,0)_70%)]"></div>
+                <div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-2">
+                    <div class="z-10 flex flex-col gap-8 pt-4">
+                        <div class="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5">
+                            <span class="h-2 w-2 rounded-full bg-primary shadow-[0_0_12px_rgba(13,166,242,0.85)]"></span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-primary">
+                                New: AI Deck Generator
+                            </span>
                         </div>
-                        <div class="text-sm font-medium">
-                            <div class="flex items-center text-yellow-400 mb-0.5">
-                                <svg v-for="i in 5" :key="i" class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                                <span class="text-white ml-2">4.9/5</span>
-                            </div>
-                            <span class="app-muted">from 10k+ reviews</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Right Content (Visual) -->
-                <div class="lg:w-1/2 w-full max-w-lg mx-auto lg:max-w-none relative mt-10 lg:mt-0">
-                    <div class="relative flex w-full aspect-square items-center justify-center overflow-hidden rounded-[2.5rem] border border-[var(--app-border)] bg-[linear-gradient(180deg,#16272f_0%,#101c22_100%)] md:aspect-video lg:aspect-square xl:aspect-video">
-                        
-                        <!-- The Flashcard -->
-                        <div class="relative z-10 flex h-[380px] w-[300px] rotate-6 transform flex-col items-center justify-center rounded-[2rem] bg-gradient-to-br from-[#1bb7ff] to-[#0c8ddd] p-8 shadow-2xl transition duration-500 hover:rotate-2 sm:h-[420px] sm:w-[340px]">
-                            
-                            <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mb-6">
-                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-                            </div>
-                            
-                            <h3 class="text-3xl font-extrabold text-white text-center mb-4">Neuroplasticity</h3>
-                            <p class="text-blue-50 text-center font-medium leading-relaxed">
-                                The ability of the brain to form and reorganize synaptic connections.
+                        <div class="space-y-4">
+                            <h1 class="max-w-[11ch] text-5xl font-black leading-[0.95] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+                                Learn anything with <span class="text-primary">flashcards</span>
+                            </h1>
+                            <p class="max-w-xl text-lg font-medium leading-relaxed text-slate-400 md:text-xl">
+                                Master any subject through the power of active recall and spaced repetition. Fun, fast,
+                                and scientifically effective.
                             </p>
-                            
-                            <div class="absolute bottom-8 left-0 w-full text-center tracking-[0.2em] font-bold text-xs text-white/70 uppercase">
-                                Tap to flip
-                            </div>
                         </div>
 
-                        <!-- Badge Overlay -->
-                        <div class="absolute bottom-12 right-6 z-20 flex animate-bounce items-center gap-3 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-3 shadow-xl sm:right-12">
-                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            </div>
-                            <div>
-                                <div class="text-sm font-bold text-white">Mastered!</div>
-                                <div class="text-xs text-gray-400">Just now</div>
-                            </div>
+                        <div class="flex flex-col gap-4 sm:flex-row">
+                            <Link
+                                :href="route('register')"
+                                class="inline-flex h-14 min-w-[180px] items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0da6f2_0%,#0b8ecf_100%)] px-8 text-lg font-extrabold text-white shadow-[0_22px_55px_rgba(13,166,242,0.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_26px_65px_rgba(13,166,242,0.38)]"
+                            >
+                                Start Learning
+                                <span class="material-symbols-outlined text-xl">arrow_forward</span>
+                            </Link>
+                            <a
+                                href="#features"
+                                class="inline-flex h-14 min-w-[180px] items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/85 px-8 text-lg font-bold text-white transition hover:border-slate-600 hover:bg-slate-800"
+                            >
+                                <span class="material-symbols-outlined text-xl">play_circle</span>
+                                Watch Demo
+                            </a>
                         </div>
 
+                        <div class="flex items-center gap-4 pt-2">
+                            <div class="flex -space-x-3">
+                                <div class="h-10 w-10 rounded-full border-2 border-[var(--app-bg)] bg-slate-400"></div>
+                                <div class="h-10 w-10 rounded-full border-2 border-[var(--app-bg)] bg-slate-500"></div>
+                                <div class="h-10 w-10 rounded-full border-2 border-[var(--app-bg)] bg-slate-600"></div>
+                            </div>
+                            <p class="text-sm font-medium text-slate-500">
+                                <span class="font-bold text-white">10k+</span> students joined this week
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex items-center justify-center lg:min-h-[600px]">
+                        <div class="absolute inset-0 rounded-full bg-primary/20 blur-[120px]"></div>
+                        <div class="relative w-full max-w-[33rem] overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(13,166,242,0.24)_0%,rgba(16,28,34,0.96)_68%)] shadow-[0_38px_90px_rgba(0,0,0,0.45)]">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.14),transparent_42%)]"></div>
+                            <div class="relative flex aspect-[4/3] items-center justify-center p-6 sm:p-8">
+                                <div class="flex w-full max-w-[24rem] flex-col items-center gap-5 rounded-[1.5rem] border border-white/15 bg-slate-900/80 px-6 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_50px_rgba(0,0,0,0.4)] backdrop-blur">
+                                    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/14 text-primary">
+                                        <span class="material-symbols-outlined text-[2rem]">globe_asia</span>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <p class="text-sm font-bold uppercase tracking-[0.24em] text-primary/80">Flashcard Preview</p>
+                                        <h2 class="text-3xl font-black tracking-tight text-white sm:text-[2.25rem]">Capital of France?</h2>
+                                    </div>
+                                    <div class="w-full space-y-2">
+                                        <div class="h-1.5 overflow-hidden rounded-full bg-slate-700">
+                                            <div class="h-full w-1/3 rounded-full bg-primary shadow-[0_0_18px_rgba(13,166,242,0.8)]"></div>
+                                        </div>
+                                        <p class="text-sm font-medium text-slate-400">Click to reveal answer</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="absolute bottom-5 right-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur">
+                                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                                    <span class="material-symbols-outlined [font-variation-settings:'FILL'_1]">check_circle</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-white">87% retention</p>
+                                    <p class="text-xs font-medium text-slate-400">Based on this week</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Categories -->
             <div class="mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

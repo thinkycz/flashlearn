@@ -21,8 +21,8 @@ defineProps({
         <div class="app-container flex h-20 items-center justify-between">
             <div class="flex items-center gap-8">
                 <Link :href="route('home')" class="flex items-center gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--app-primary)] text-white shadow-lg shadow-sky-500/20">
-                        <ApplicationLogo class="h-6 w-6" />
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/5 p-1 shadow-lg shadow-sky-950/20 ring-1 ring-white/10">
+                        <ApplicationLogo class="h-full w-full" />
                     </div>
                     <div>
                         <span class="block text-xl font-black tracking-tight text-white">FlashLearn</span>
