@@ -1,0 +1,38 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build artifacts
+/public/build/
+/public/hot
+
+# Laravel caches and logs
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/app/public/*
+/storage/debugbar/
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+
+# Test and tool caches
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+/coverage/
+
+# Local temp files
+/tmp/
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

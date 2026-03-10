@@ -1,0 +1,66 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Card;
+use App\Models\Deck;
+use App\Models\StudySession;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AppPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_dashboard_profile_and_public_pages_render(): void
+    {
+        $user = User::factory()->create();
+        $deck = Deck::factory()->create(['user_id' => $user->id, 'visibility' => 'public']);
+        Card::factory(2)->create(['deck_id' => $deck->id]);
+
+        $session = StudySession::create([
+            'user_id' => $user->id,
+            'deck_id' => $deck->id,
+            'started_at' => now(),
+            'completed_at' => now(),
+            'total_cards' => 2,
+            'knew_count' => 2,
+            'xp_earned' => 20,
+        ]);
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $this->actingAs($user)->get(route('profile.show', $user))->assertOk();
+        $this->get(route('public.decks.index'))->assertOk();
+        $this->actingAs($user)->get(route('study.results', [$deck->id, $session->id]))->assertOk();
+    }
+
+    public function test_public_profile_hides_private_study_metrics(): void
+    {
+        $owner = User::factory()->create([
+            'total_xp' => 120,
+            'current_streak' => 4,
+        ]);
+        $viewer = User::factory()->create();
+
+        Deck::factory()->create(['user_id' => $owner->id, 'visibility' => 'public']);
+        Deck::factory()->create(['user_id' => $owner->id, 'visibility' => 'private']);
+
+        $response = $this->actingAs($viewer)->get(route('profile.show', $owner));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Profile/Show')
+            ->where('isOwner', false)
+            ->where('stats.decks_count', 1)
+            ->where('stats.total_xp', null)
+            ->where('stats.current_streak', null)
+            ->where('stats.mastered_cards', null)
+            ->where('stats.favorites_count', null)
+            ->where('favoriteDecks', [])
+            ->where('recentSessions', [])
+            ->where('studyDays', [])
+        );
+    }
+}
