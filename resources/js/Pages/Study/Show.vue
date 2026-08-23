@@ -1,81 +1,94 @@
 <script setup>
+import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 const props = defineProps({
-    deck: Object,
-    progress: Object,
+    deck: { type: Object, required: true },
+    progress: { type: Object, default: () => ({}) },
+    activeSession: { type: Object, default: null },
 });
 
-const form = useForm({});
+const form = useForm({ mode: 'review' });
+const cardCount = computed(() => props.deck.cards_count ?? props.deck.cards?.length ?? 0);
+const reviewCount = computed(() => (props.progress.due_count ?? 0) + (props.progress.new_count ?? 0));
 
-const startStudy = () => {
-    form.post(route('study.start', props.deck.id));
+const startStudy = (mode) => {
+    form.mode = mode;
+    form.post(route('study.start', props.deck.id), { preserveScroll: true });
 };
 </script>
 
 <template>
     <Head :title="`Study ${deck.title}`" />
 
-    <AuthenticatedLayout :hide-sidebar="true">
+    <AuthenticatedLayout>
         <template #header>
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="app-title">Study deck</h1>
-                    <p class="mt-2 text-sm font-medium app-muted">Start a session for {{ deck.title }}.</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-sky-400">{{ deck.category || 'General' }}</p>
+                    <h1 class="app-title mt-2">Study {{ deck.title }}</h1>
+                    <p class="mt-2 text-sm app-muted">Choose the session that fits what you need today.</p>
                 </div>
-                <Link :href="route('decks.show', deck.id)" class="text-sm font-semibold text-sky-400 hover:text-sky-300 transition">
-                    Back to deck
-                </Link>
+                <Link :href="route('decks.show', deck.id)" class="text-sm font-semibold text-sky-400 hover:text-sky-300">Back to deck</Link>
             </div>
         </template>
 
-        <div class="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
-            <section class="overflow-hidden rounded-[34px] border border-cyan-300/15 bg-[linear-gradient(145deg,#13232c_0%,#1b3340_52%,#0da6f2_100%)] p-8 shadow-[0_24px_70px_rgba(13,166,242,0.18)]">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/75">{{ deck.category || 'General' }}</p>
-                <h2 class="mt-4 text-3xl font-extrabold text-white">{{ deck.title }}</h2>
-                <p class="mt-4 max-w-2xl text-sm leading-7 text-cyan-100/80">
-                    {{ deck.description || 'No description yet.' }}
-                </p>
-
-                <div class="mt-8 grid gap-4 md:grid-cols-3">
-                    <div class="rounded-[28px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <p class="text-sm text-white/70">Cards in session</p>
-                        <p class="mt-2 text-3xl font-extrabold text-white">{{ deck.cards.length }}</p>
+        <div class="mx-auto max-w-4xl space-y-6">
+            <section v-if="activeSession" class="app-surface border-sky-500/40 p-5 sm:p-6" aria-labelledby="resume-heading">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-sky-400">In progress</p>
+                        <h2 id="resume-heading" class="mt-2 text-xl font-bold text-white">Continue your {{ activeSession.mode === 'all' ? 'full-deck practice' : 'review' }}</h2>
+                        <p class="mt-2 text-sm app-muted">{{ activeSession.answered_count ?? 0 }} of {{ activeSession.total_cards ?? 0 }} cards answered.</p>
                     </div>
-                    <div class="rounded-[28px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <p class="text-sm text-white/70">Studied before</p>
-                        <p class="mt-2 text-3xl font-extrabold text-white">{{ progress.studied_count }}</p>
-                    </div>
-                    <div class="rounded-[28px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <p class="text-sm text-white/70">Due now</p>
-                        <p class="mt-2 text-3xl font-extrabold text-white">{{ progress.due_count }}</p>
-                    </div>
+                    <Link :href="route('study.session', [deck.id, activeSession.id])" class="app-button-primary shrink-0 text-center">Resume session</Link>
                 </div>
             </section>
 
-            <aside class="app-surface rounded-[32px] p-8">
-                <h2 class="text-xl font-bold text-white">Session rules</h2>
-                <ul class="mt-6 space-y-3 text-sm leading-6 app-muted">
-                    <li>Reveal the answer, then mark whether you knew it.</li>
-                    <li>Correct answers earn XP and improve your card mastery.</li>
-                    <li>The deck must have at least one card to begin.</li>
-                </ul>
+            <section class="app-surface p-5 sm:p-6" aria-labelledby="study-summary-heading">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h2 id="study-summary-heading" class="text-xl font-bold text-white">Today’s progress</h2>
+                        <p class="mt-2 max-w-2xl text-sm leading-6 app-muted">{{ deck.description || 'Work through this deck at your own pace.' }}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full border border-[var(--app-border)] px-3 py-1.5 text-sm font-semibold app-muted">{{ cardCount }} cards total</span>
+                </div>
+                <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="app-surface-soft p-4"><dt class="text-xs font-semibold uppercase tracking-wide app-muted">Due</dt><dd class="mt-2 text-2xl font-bold text-white">{{ progress.due_count ?? 0 }}</dd></div>
+                    <div class="app-surface-soft p-4"><dt class="text-xs font-semibold uppercase tracking-wide app-muted">New</dt><dd class="mt-2 text-2xl font-bold text-white">{{ progress.new_count ?? Math.max(cardCount - (progress.studied_count ?? 0), 0) }}</dd></div>
+                    <div class="app-surface-soft p-4"><dt class="text-xs font-semibold uppercase tracking-wide app-muted">Studied</dt><dd class="mt-2 text-2xl font-bold text-white">{{ progress.studied_count ?? 0 }}</dd></div>
+                    <div class="app-surface-soft p-4"><dt class="text-xs font-semibold uppercase tracking-wide app-muted">Mastered</dt><dd class="mt-2 text-2xl font-bold text-white">{{ progress.mastered_count ?? 0 }}</dd></div>
+                </dl>
+            </section>
 
-                <form @submit.prevent="startStudy" class="mt-8">
-                    <button type="submit" :disabled="form.processing || deck.cards.length === 0" class="app-button-primary w-full disabled:opacity-60">
-                        Start session
+            <section class="grid gap-4 md:grid-cols-2" aria-labelledby="choose-session-heading">
+                <h2 id="choose-session-heading" class="sr-only">Choose a study session</h2>
+                <article class="app-surface flex flex-col p-5 sm:p-6">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300"><AppIcon name="clock" class="h-5 w-5" /></div>
+                    <h3 class="mt-4 text-xl font-bold text-white">Review what’s ready</h3>
+                    <p class="mt-2 text-sm leading-6 app-muted">Study due cards first, then cards you have not seen yet. This is the best everyday choice.</p>
+                    <p class="mt-4 text-sm font-semibold text-white">{{ reviewCount }} {{ reviewCount === 1 ? 'card' : 'cards' }} ready</p>
+                    <button type="button" class="app-button-primary mt-auto w-full" :disabled="form.processing || reviewCount === 0" @click="startStudy('review')">
+                        {{ form.processing && form.mode === 'review' ? 'Starting…' : 'Start review' }}
                     </button>
-                </form>
+                    <p v-if="reviewCount === 0" class="mt-3 text-xs app-muted">Nothing is due or new right now. You can still practise the full deck.</p>
+                </article>
 
-                <p v-if="form.errors.deck" class="mt-4 text-sm text-rose-400">
-                    {{ form.errors.deck }}
-                </p>
+                <article class="app-surface flex flex-col p-5 sm:p-6">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-700 text-slate-200"><AppIcon name="cards" class="h-5 w-5" /></div>
+                    <h3 class="mt-4 text-xl font-bold text-white">Practise the full deck</h3>
+                    <p class="mt-2 text-sm leading-6 app-muted">Go through every card in deck order, even if it is not due yet.</p>
+                    <p class="mt-4 text-sm font-semibold text-white">{{ cardCount }} {{ cardCount === 1 ? 'card' : 'cards' }} total</p>
+                    <button type="button" class="app-button-secondary mt-auto w-full" :disabled="form.processing || cardCount === 0" @click="startStudy('all')">
+                        {{ form.processing && form.mode === 'all' ? 'Starting…' : 'Practise all cards' }}
+                    </button>
+                </article>
+            </section>
 
-                <p v-if="deck.cards.length === 0" class="mt-4 text-sm text-rose-400">
-                    Add at least one card before studying this deck.
-                </p>
-            </aside>
+            <p v-if="form.errors.mode || form.errors.deck" class="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-200" role="alert">{{ form.errors.mode || form.errors.deck }}</p>
+            <p v-if="cardCount === 0" class="rounded-xl border border-dashed border-[var(--app-border)] p-4 text-sm app-muted">This deck has no cards yet. Add one before starting a session.</p>
         </div>
     </AuthenticatedLayout>
 </template>

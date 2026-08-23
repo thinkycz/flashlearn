@@ -1,14 +1,16 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import SplitAuthLayout from '@/Layouts/SplitAuthLayout.vue';
 import InputError from '@/Components/InputError.vue';
+import SplitAuthLayout from '@/Layouts/SplitAuthLayout.vue';
 
 defineProps({
     canResetPassword: {
         type: Boolean,
+        default: false,
     },
     status: {
         type: String,
+        default: '',
     },
 });
 
@@ -26,79 +28,58 @@ const submit = () => {
 </script>
 
 <template>
-    <SplitAuthLayout title="Welcome back!" subtitle="Ready to master new skills today?" activeTab="login">
+    <SplitAuthLayout title="Welcome back" subtitle="Log in to continue your study plan." active-tab="login">
         <Head title="Log in" />
 
-        <div v-if="status" class="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-300">
+        <div v-if="status" role="status" class="mb-6 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit" class="space-y-6">
+        <form class="space-y-5" @submit.prevent="submit">
             <div>
-                <label for="email" class="app-label">Email Address</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <span class="material-symbols-outlined text-[var(--app-text-soft)]">mail</span>
-                    </div>
-                    <input
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        class="app-field block w-full pl-12"
-                        placeholder="name@example.com"
-                        required
-                        autofocus
-                    />
-                </div>
-                <InputError class="mt-2" :message="form.errors.email" />
+                <label for="email" class="app-label">Email address</label>
+                <input
+                    id="email"
+                    v-model="form.email"
+                    type="email"
+                    class="app-field"
+                    :aria-invalid="Boolean(form.errors.email)"
+                    :aria-describedby="form.errors.email ? 'email-error' : undefined"
+                    autocomplete="email"
+                    required
+                    autofocus
+                />
+                <InputError id="email-error" class="mt-2" :message="form.errors.email" />
             </div>
 
             <div>
-                <div class="mb-2 flex items-center justify-between">
-                    <label for="password" class="app-label mb-0">Password</label>
-                    <Link v-if="canResetPassword" :href="route('password.request')" class="text-sm font-semibold text-[var(--app-secondary)] hover:text-white">
+                <div class="flex items-center justify-between gap-4">
+                    <label for="password" class="app-label">Password</label>
+                    <Link v-if="canResetPassword" :href="route('password.request')" class="mb-2 text-sm font-semibold text-[var(--app-secondary)] transition hover:text-white">
                         Forgot password?
                     </Link>
                 </div>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <span class="material-symbols-outlined text-[var(--app-text-soft)]">lock</span>
-                    </div>
-                    <input
-                        id="password"
-                        v-model="form.password"
-                        type="password"
-                        class="app-field block w-full pl-12 tracking-[0.2em]"
-                        placeholder="••••••••"
-                        required
-                    />
-                </div>
-                <InputError class="mt-2" :message="form.errors.password" />
+                <input
+                    id="password"
+                    v-model="form.password"
+                    type="password"
+                    class="app-field"
+                    :aria-invalid="Boolean(form.errors.password)"
+                    :aria-describedby="form.errors.password ? 'password-error' : undefined"
+                    autocomplete="current-password"
+                    required
+                />
+                <InputError id="password-error" class="mt-2" :message="form.errors.password" />
             </div>
 
-            <button type="submit" :disabled="form.processing" class="app-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
-                Sign In
-                <span class="material-symbols-outlined text-lg">arrow_forward</span>
+            <label class="inline-flex cursor-pointer items-center gap-3 text-sm text-[var(--app-text-muted)]">
+                <input v-model="form.remember" type="checkbox" class="rounded border-[var(--app-border)] bg-black/30 text-[var(--app-primary)] focus:ring-[var(--app-secondary)]" />
+                Keep me logged in
+            </label>
+
+            <button type="submit" :disabled="form.processing" class="app-button-primary w-full">
+                {{ form.processing ? 'Logging in…' : 'Log in' }}
             </button>
         </form>
-
-        <div class="mt-10">
-            <div class="relative">
-                <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-[var(--app-border)]"></div>
-                </div>
-                <div class="relative flex justify-center text-sm">
-                    <span class="bg-[#13232c] px-4 font-medium text-[var(--app-text-soft)]">Shipped auth behavior</span>
-                </div>
-            </div>
-
-            <div class="mt-8 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-soft)]/70 px-4 py-4 text-sm text-[var(--app-text-muted)]">
-                Some Stitch variants showed social sign-in buttons, but the production app uses secure email/password auth only.
-            </div>
-
-            <p class="mt-10 text-center text-xs font-medium text-[var(--app-text-soft)]">
-                By signing in, you agree to our Terms of Service and Privacy Policy.
-            </p>
-        </div>
     </SplitAuthLayout>
 </template>

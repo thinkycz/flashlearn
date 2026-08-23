@@ -5,21 +5,33 @@ use App\Http\Controllers\DeckController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicDeckController;
 use App\Http\Controllers\StudyController;
-use Illuminate\Foundation\Application;
+use App\Http\Resources\DeckSummaryResource;
+use App\Models\Deck;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    $popularDecks = Deck::query()
+        ->where('visibility', 'public')
+        ->has('cards')
+        ->with('user')
+        ->withCount(['cards', 'favoritedBy as favorites_count'])
+        ->orderByDesc('favorites_count')
+        ->latest('decks.created_at')
+        ->take(6)
+        ->get()
+        ->map(fn ($deck) => (new DeckSummaryResource($deck))->resolve())
+        ->all();
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
+        'popularDecks' => $popularDecks,
     ]);
 })->name('home');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('dashboard');
 
 // Public Deck Browsing
@@ -27,6 +39,8 @@ Route::get('/community', [PublicDeckController::class, 'index'])->name('public.d
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->whereNumber('user')->name('profile.show');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/community/decks/{deck}/favorite', [PublicDeckController::class, 'toggleFavorite'])->name('public.decks.favorite');
+
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/settings/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -50,4 +64,4 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/decks/{deck}', [DeckController::class, 'show'])->whereNumber('deck')->name('decks.show');
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

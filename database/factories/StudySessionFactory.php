@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\StudySession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\StudySession>
+ * @extends Factory<StudySession>
  */
 class StudySessionFactory extends Factory
 {

@@ -12,6 +12,8 @@ class StudySession extends Model
     protected $fillable = [
         'user_id',
         'deck_id',
+        'mode',
+        'selected_card_ids',
         'started_at',
         'completed_at',
         'total_cards',
@@ -25,6 +27,7 @@ class StudySession extends Model
         return [
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'selected_card_ids' => 'array',
         ];
     }
 

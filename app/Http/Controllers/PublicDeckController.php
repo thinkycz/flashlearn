@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\DeckSummaryResource;
 use App\Models\Deck;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class PublicDeckController extends Controller
@@ -12,7 +14,15 @@ class PublicDeckController extends Controller
     {
         $query = Deck::where('visibility', 'public')
             ->with('user')
-            ->withCount('cards');
+            ->withCount(['cards', 'favoritedBy as favorites_count']);
+
+        if ($request->user()) {
+            $query->withExists([
+                'favoritedBy as is_favorited' => fn ($favoriteQuery) => $favoriteQuery->where('users.id', $request->user()->id),
+            ]);
+        } else {
+            $query->selectRaw('decks.*, false as is_favorited');
+        }
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -33,7 +43,8 @@ class PublicDeckController extends Controller
             $query->latest();
         }
 
-        $decks = $query->paginate(12)->withQueryString();
+        $decks = $query->paginate(12)->withQueryString()
+            ->through(fn ($deck) => (new DeckSummaryResource($deck))->resolve());
 
         $categories = Deck::where('visibility', 'public')
             ->whereNotNull('category')
@@ -43,21 +54,21 @@ class PublicDeckController extends Controller
 
         return Inertia::render('Public/Decks/Index', [
             'decks' => $decks,
-            'filters' => $request->only(['search', 'category', 'sort']),
+            'filters' => [
+                'search' => $request->string('search')->toString(),
+                'category' => $request->string('category')->toString(),
+                'sort' => in_array($sort, ['newest', 'popular'], true) ? $sort : 'newest',
+            ],
             'categories' => $categories,
         ]);
     }
 
     public function toggleFavorite(Request $request, Deck $deck)
     {
-        if ($deck->visibility === 'private' && $deck->user_id !== auth()->id()) {
-            abort(403);
-        }
+        Gate::authorize('favorite', $deck);
 
         $user = $request->user();
         $user->favorites()->toggle($deck->id);
-
-        $deck->update(['favorites_count' => $deck->favoritedBy()->count()]);
 
         return back();
     }

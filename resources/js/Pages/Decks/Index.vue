@@ -1,149 +1,112 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { useFilteredIndexNavigation } from '@/Composables/useFilteredIndexNavigation';
 
 const props = defineProps({
-    decks: Object,
-    filters: {
-        type: Object,
-        default: () => ({}),
-    },
+    decks: { type: Object, required: true },
+    filters: { type: Object, default: () => ({ search: '', sort: 'latest' }) },
 });
 
-const search = ref(props.filters.search || '');
-const sort = ref(props.filters.sort || 'latest');
-const deckGradients = [
-    'from-sky-500 via-cyan-500 to-blue-700',
-    'from-violet-500 via-fuchsia-500 to-indigo-700',
-    'from-emerald-500 via-teal-500 to-cyan-700',
-    'from-amber-500 via-orange-500 to-rose-600',
-];
-const deckGradient = (index) => deckGradients[index % deckGradients.length];
+const filterString = (value, fallback = '') => typeof value === 'string' ? value : fallback;
+const search = ref(filterString(props.filters.search));
+const sort = ref(filterString(props.filters.sort, 'latest'));
+const hasFilters = computed(() => Boolean(search.value) || sort.value !== 'latest');
 
-let timeout;
-
-watch(search, (value) => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-        router.get(route('decks.index'), { search: value, sort: sort.value }, { preserveState: true, replace: true });
-    }, 250);
+const { isNavigating, performVisit, debouncedVisit } = useFilteredIndexNavigation({
+    routeName: 'decks.index',
+    params: () => ({ search: search.value, sort: sort.value }),
+    only: ['decks', 'filters'],
 });
 
-watch(sort, (value) => {
-    router.get(route('decks.index'), { search: search.value, sort: value }, { preserveState: true, replace: true });
-});
+watch(search, () => debouncedVisit());
+watch(sort, () => performVisit());
+
+const clearFilters = () => {
+    search.value = '';
+    sort.value = 'latest';
+};
 </script>
 
 <template>
     <Head title="My Decks" />
 
-    <AuthenticatedLayout :hide-sidebar="true">
+    <AuthenticatedLayout>
         <template #header>
-            <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="text-3xl font-extrabold tracking-tight text-white">My decks</h1>
-                    <p class="mt-2 text-sm font-medium text-slate-400">Create, edit, and revisit the decks you own.</p>
+                    <h1 class="app-title">My decks</h1>
+                    <p class="mt-2 text-sm app-muted">Create, edit, and study decks you own.</p>
                 </div>
-                <Link :href="route('decks.create')" class="inline-flex items-center justify-center rounded-full bg-sky-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-400">
-                    Create deck
+                <Link :href="route('decks.create')" class="app-button-primary inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+                    <AppIcon name="plus" class="h-4 w-4" /> Create deck
                 </Link>
             </div>
         </template>
 
         <div class="space-y-6">
-            <section class="app-surface p-6">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="relative w-full lg:max-w-xl">
-                        <input
-                            v-model="search"
-                            type="text"
-                            placeholder="Search your decks"
-                            class="w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] px-4 py-3 text-sm text-white outline-none transition focus:border-sky-500"
-                        />
+            <section class="app-surface p-5" aria-labelledby="deck-filters-heading">
+                <h2 id="deck-filters-heading" class="sr-only">Filter your decks</h2>
+                <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem_auto] md:items-end">
+                    <div>
+                        <label for="deck-search" class="block text-sm font-semibold text-slate-200">Search</label>
+                        <div class="relative mt-2">
+                            <AppIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                            <input id="deck-search" v-model="search" type="search" autocomplete="off" placeholder="Search titles and descriptions" class="app-input w-full pl-10" />
+                        </div>
                     </div>
-
-                    <select
-                        v-model="sort"
-                        class="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-soft)] px-4 py-3 text-sm text-white outline-none transition focus:border-sky-500"
-                    >
-                        <option value="latest">Recently updated</option>
-                        <option value="oldest">Oldest first</option>
-                        <option value="title">Title A-Z</option>
-                    </select>
+                    <div>
+                        <label for="deck-sort" class="block text-sm font-semibold text-slate-200">Sort by</label>
+                        <select id="deck-sort" v-model="sort" class="app-input mt-2 w-full">
+                            <option value="latest">Recently updated</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="title">Title A–Z</option>
+                        </select>
+                    </div>
+                    <button v-if="hasFilters" type="button" class="app-button-secondary" @click="clearFilters">Clear</button>
                 </div>
+                <p class="mt-3 min-h-5 text-sm app-muted" aria-live="polite">
+                    <span v-if="isNavigating">Updating results…</span>
+                    <span v-else>{{ decks.total ?? decks.data.length }} {{ (decks.total ?? decks.data.length) === 1 ? 'deck' : 'decks' }}</span>
+                </p>
             </section>
 
-            <section v-if="decks.data.length" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                <article
-                    v-for="(deck, index) in decks.data"
-                    :key="deck.id"
-                    class="relative flex h-full min-h-[360px] flex-col overflow-hidden rounded-[30px] border border-white/10 bg-[#162831] p-6 shadow-[0_22px_70px_rgba(2,12,18,0.24)]"
-                >
-                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.14),transparent_28%)]"></div>
-                    <div class="absolute inset-0 bg-gradient-to-br opacity-95" :class="deckGradient(index)"></div>
-                    <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,17,24,0.08)_0%,rgba(7,17,24,0.32)_42%,rgba(7,17,24,0.72)_100%)]"></div>
+            <section v-if="decks.data.length" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Your decks" :aria-busy="isNavigating">
+                <article v-for="deck in decks.data" :key="deck.id" class="app-surface flex min-h-56 flex-col p-5">
                     <div class="flex items-start justify-between gap-4">
-                        <div class="relative z-10">
-                            <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/80">{{ deck.category || 'General' }}</p>
-                            <h2 class="mt-3 text-xl font-bold text-white">{{ deck.title }}</h2>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold uppercase tracking-[0.16em] text-sky-400">{{ deck.category || 'General' }}</p>
+                            <h2 class="mt-2 line-clamp-2 text-lg font-bold text-white">{{ deck.title }}</h2>
                         </div>
-                        <span class="relative z-10 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur">
-                            {{ deck.visibility }}
-                        </span>
+                        <span class="rounded-full border border-[var(--app-border)] px-2.5 py-1 text-xs font-semibold capitalize app-muted">{{ deck.visibility }}</span>
                     </div>
-
-                    <div class="relative z-10 mt-10 flex h-24 items-end">
-                        <div class="rounded-3xl border border-white/12 bg-black/10 px-4 py-3 backdrop-blur-sm">
-                            <span class="material-symbols-outlined text-4xl text-white/80">style</span>
-                        </div>
-                    </div>
-
-                    <div class="relative z-10 mt-6 flex flex-1 flex-col">
-                        <p class="line-clamp-3 text-sm leading-6 text-slate-100/85">
-                            {{ deck.description || 'No description yet.' }}
-                        </p>
-
-                        <div class="mt-6 flex items-center justify-between text-sm text-white/70">
-                            <span>{{ deck.cards_count }} cards</span>
-                            <span>{{ deck.favorites_count }} saves</span>
-                        </div>
-
-                        <div class="mt-auto pt-6">
-                            <div class="flex gap-3">
-                                <Link :href="route('decks.show', deck.id)" class="flex-1 rounded-2xl bg-white/90 px-4 py-2.5 text-center text-sm font-bold text-slate-950 transition hover:bg-white">
-                                    Open
-                                </Link>
-                                <Link :href="route('decks.edit', deck.id)" class="flex-1 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-white/10">
-                                    Edit
-                                </Link>
-                            </div>
-                        </div>
+                    <p class="mt-3 line-clamp-2 text-sm leading-6 app-muted">{{ deck.description || 'No description yet.' }}</p>
+                    <p class="mt-4 text-sm app-muted">{{ deck.cards_count ?? 0 }} cards · {{ deck.favorites_count ?? 0 }} saves</p>
+                    <div class="mt-auto flex gap-3 pt-5">
+                        <Link :href="route('decks.show', deck.id)" class="app-button-primary flex-1 text-center">Open</Link>
+                        <Link :href="route('decks.edit', deck.id)" class="app-button-secondary inline-flex items-center justify-center gap-2"><AppIcon name="edit" class="h-4 w-4" /> Edit</Link>
                     </div>
                 </article>
             </section>
 
-            <section v-else class="rounded-3xl border border-dashed border-[var(--app-border)] bg-[var(--app-surface)] p-10 text-center">
-                <h2 class="text-xl font-bold text-white">No decks found</h2>
-                <p class="mt-2 text-sm text-slate-400">Try a different search or create your first deck.</p>
-                <Link :href="route('decks.create')" class="mt-6 inline-flex rounded-xl bg-[#0da6f2] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110">
-                    Create deck
-                </Link>
+            <section v-else class="app-surface border-dashed p-8 text-center">
+                <h2 class="text-xl font-bold text-white">{{ hasFilters ? 'No matching decks' : 'Create your first deck' }}</h2>
+                <p class="mx-auto mt-2 max-w-md text-sm app-muted">
+                    {{ hasFilters ? 'Try a different search or clear the filters.' : 'A small, focused deck is a great place to start.' }}
+                </p>
+                <button v-if="hasFilters" type="button" class="app-button-secondary mt-5" @click="clearFilters">Clear filters</button>
+                <Link v-else :href="route('decks.create')" class="app-button-primary mt-5 inline-flex">Create deck</Link>
             </section>
 
-            <section v-if="decks.last_page > 1" class="app-surface flex items-center justify-between p-4 text-sm text-slate-400">
-                <Link v-if="decks.prev_page_url" :href="decks.prev_page_url" class="rounded-xl border border-[var(--app-border)] px-4 py-2 font-semibold text-white transition hover:bg-slate-700/40">
-                    Previous
-                </Link>
-                <div v-else />
-
-                <span>Page {{ decks.current_page }} of {{ decks.last_page }}</span>
-
-                <Link v-if="decks.next_page_url" :href="decks.next_page_url" class="rounded-xl border border-[var(--app-border)] px-4 py-2 font-semibold text-white transition hover:bg-slate-700/40">
-                    Next
-                </Link>
-                <div v-else />
-            </section>
+            <nav v-if="decks.last_page > 1" class="app-surface flex items-center justify-between gap-4 p-4 text-sm" aria-label="Deck pages">
+                <Link v-if="decks.prev_page_url" :href="decks.prev_page_url" class="app-button-secondary">Previous</Link>
+                <span v-else class="w-20" />
+                <span class="app-muted">Page {{ decks.current_page }} of {{ decks.last_page }}</span>
+                <Link v-if="decks.next_page_url" :href="decks.next_page_url" class="app-button-secondary">Next</Link>
+                <span v-else class="w-20" />
+            </nav>
         </div>
     </AuthenticatedLayout>
 </template>

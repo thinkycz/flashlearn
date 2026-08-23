@@ -3,22 +3,15 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 
-defineProps({
-    mustVerifyEmail: {
-        type: Boolean,
-    },
-    status: {
-        type: String,
-    },
+const props = defineProps({
+    profile: { type: Object, required: true },
 });
 
-const user = usePage().props.auth.user;
-
 const form = useForm({
-    name: user.name,
-    email: user.email,
+    name: props.profile.name,
+    email: props.profile.email,
 });
 </script>
 
@@ -26,11 +19,11 @@ const form = useForm({
     <section>
         <header>
             <h2 class="text-xl font-bold text-white">
-                Profile Information
+                Profile information
             </h2>
 
             <p class="mt-2 text-sm text-[var(--app-text-muted)]">
-                Update your account's profile information and email address.
+                Update the name and email used for your account.
             </p>
         </header>
 
@@ -49,6 +42,7 @@ const form = useForm({
                     required
                     autofocus
                     autocomplete="name"
+                    :aria-invalid="Boolean(form.errors.name)"
                 />
 
                 <InputError class="mt-2" :message="form.errors.name" />
@@ -64,30 +58,10 @@ const form = useForm({
                     v-model="form.email"
                     required
                     autocomplete="username"
+                    :aria-invalid="Boolean(form.errors.email)"
                 />
 
                 <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div v-if="mustVerifyEmail && user.email_verified_at === null">
-                <p class="mt-2 text-sm text-[var(--app-text-muted)]">
-                    Your email address is unverified.
-                    <Link
-                        :href="route('verification.send')"
-                        method="post"
-                        as="button"
-                        class="ml-1 text-sm font-semibold text-[var(--app-secondary)] underline hover:text-white"
-                    >
-                        Click here to re-send the verification email.
-                    </Link>
-                </p>
-
-                <div
-                    v-show="status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-emerald-300"
-                >
-                    A new verification link has been sent to your email address.
-                </div>
             </div>
 
             <div class="flex items-center gap-4">

@@ -58,6 +58,56 @@ class DeckTest extends TestCase
         $this->assertTrue($user->favorites()->where('deck_id', $deck->id)->exists());
     }
 
+    public function test_user_cannot_favorite_private_deck_they_do_not_own(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $deck = Deck::factory()->create(['user_id' => $owner->id, 'visibility' => 'private']);
+
+        $response = $this->actingAs($otherUser)->post(route('decks.favorite', $deck));
+
+        $response->assertForbidden();
+        $this->assertFalse($otherUser->favorites()->where('deck_id', $deck->id)->exists());
+    }
+
+    public function test_user_can_toggle_favorite_from_community_route_for_public_deck(): void
+    {
+        $user = User::factory()->create();
+        $owner = User::factory()->create();
+        $deck = Deck::factory()->create(['user_id' => $owner->id, 'visibility' => 'public']);
+
+        $response = $this->actingAs($user)->post(route('public.decks.favorite', $deck));
+
+        $response->assertRedirect();
+        $this->assertTrue($user->favorites()->where('deck_id', $deck->id)->exists());
+        $this->assertSame(1, $deck->favoritedBy()->count());
+    }
+
+    public function test_community_page_marks_decks_as_favorited_for_authenticated_user(): void
+    {
+        $user = User::factory()->create();
+        $owner = User::factory()->create();
+        $favoritedDeck = Deck::factory()->create([
+            'user_id' => $owner->id,
+            'visibility' => 'public',
+        ]);
+        $notFavoritedDeck = Deck::factory()->create([
+            'user_id' => $owner->id,
+            'visibility' => 'public',
+        ]);
+        $user->favorites()->attach($favoritedDeck->id);
+
+        $response = $this->actingAs($user)->get(route('public.decks.index'));
+
+        $response->assertOk();
+        $response->assertInertia(function ($page) use ($favoritedDeck, $notFavoritedDeck) {
+            $decks = collect($page->toArray()['props']['decks']['data']);
+
+            $this->assertTrue((bool) $decks->firstWhere('id', $favoritedDeck->id)['is_favorited']);
+            $this->assertFalse((bool) $decks->firstWhere('id', $notFavoritedDeck->id)['is_favorited']);
+        });
+    }
+
     public function test_user_can_filter_their_decks(): void
     {
         $user = User::factory()->create();

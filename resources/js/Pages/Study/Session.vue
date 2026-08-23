@@ -1,48 +1,82 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import AppIcon from '@/Components/AppIcon.vue';
 
 const props = defineProps({
-    deck: Object,
-    session: Object,
-    card: Object,
-    total: Number,
-    current_index: Number,
-    answered_count: Number,
+    deck: { type: Object, required: true },
+    session: { type: Object, required: true },
+    card: { type: Object, required: true },
+    total: { type: Number, required: true },
+    // Inertia payload keys mirror the backend response contract.
+    // eslint-disable-next-line vue/prop-name-casing
+    current_index: { type: Number, required: true },
+    // eslint-disable-next-line vue/prop-name-casing
+    answered_count: { type: Number, required: true },
 });
 
 const isRevealed = ref(false);
+const answerLocked = ref(false);
+const form = useForm({ card_id: props.card.id, result: '' });
+const progressPercent = computed(() => props.total ? Math.round((props.answered_count / props.total) * 100) : 0);
+const remaining = computed(() => Math.max(props.total - props.answered_count, 0));
 
-const form = useForm({
-    card_id: props.card.id,
-    result: '',
-});
+const revealAnswer = () => {
+    if (!form.processing) isRevealed.value = true;
+};
 
 const submitAnswer = (result) => {
-    if (!isRevealed.value || form.processing) {
-        return;
-    }
+    if (!isRevealed.value || form.processing || answerLocked.value) return;
 
-    form.transform((data) => ({
-        ...data,
-        card_id: props.card.id,
-        result,
-    })).post(route('study.answer', [props.deck.id, props.session.id]));
+    answerLocked.value = true;
+    form.card_id = props.card.id;
+    form.result = result;
+    form.post(route('study.answer', [props.deck.id, props.session.id]), {
+        preserveScroll: true,
+        onError: () => {
+            answerLocked.value = false;
+        },
+        onFinish: () => {
+            answerLocked.value = false;
+        },
+    });
 };
 
 const handleKeydown = (event) => {
-    if (event.code === 'Space') {
+    if (event.repeat || event.defaultPrevented || form.processing) return;
+
+    const target = event.target;
+    const isTyping = target instanceof HTMLElement && (
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable
+    );
+    const isInteractive = target instanceof HTMLElement && Boolean(target.closest('button, a'));
+
+    if (isTyping) return;
+
+    if (event.code === 'Space' && !isInteractive) {
         event.preventDefault();
         isRevealed.value = !isRevealed.value;
-    }
-
-    if (!isRevealed.value) {
         return;
     }
 
-    if (event.code === 'Digit1') submitAnswer('didnt_know');
-    if (event.code === 'Digit2') submitAnswer('knew');
+    if (!isRevealed.value) return;
+    if (event.code === 'Digit1') {
+        event.preventDefault();
+        submitAnswer('didnt_know');
+    }
+    if (event.code === 'Digit2') {
+        event.preventDefault();
+        submitAnswer('knew');
+    }
 };
+
+watch(() => props.card.id, (cardId) => {
+    isRevealed.value = false;
+    answerLocked.value = false;
+    form.card_id = cardId;
+    form.result = '';
+    form.clearErrors();
+});
 
 onMounted(() => window.addEventListener('keydown', handleKeydown));
 onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
@@ -51,134 +85,87 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 <template>
     <Head :title="`Studying ${deck.title}`" />
 
-    <div class="min-h-screen bg-[var(--app-bg)] font-['Lexend',sans-serif] text-white">
-        <header class="border-b border-[var(--app-border)] bg-[#101c22]/90 backdrop-blur">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.24em] text-sky-400">Study session</p>
-                    <h1 class="mt-2 text-2xl font-extrabold text-white">{{ deck.title }}</h1>
+    <div class="min-h-screen bg-[var(--app-bg)] text-white">
+        <header class="border-b border-[var(--app-border)] bg-[var(--app-bg)]/95">
+            <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-sky-400">Study session</p>
+                    <h1 class="mt-1 truncate text-lg font-bold text-white sm:text-xl">{{ deck.title }}</h1>
                 </div>
-                <Link :href="route('decks.show', deck.id)" class="app-button-secondary">
-                    Exit
-                </Link>
+                <Link :href="route('decks.show', deck.id)" class="app-button-secondary shrink-0">Exit</Link>
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-            <div class="app-surface overflow-hidden rounded-[34px] p-6 md:p-8">
-                <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <section class="app-surface p-5 sm:p-6" aria-labelledby="study-progress-heading">
+                <div class="flex items-end justify-between gap-4 text-sm">
                     <div>
-                        <p class="text-sm app-muted">Card {{ current_index }} of {{ total }}</p>
-                        <p class="mt-2 text-sm text-[#7fa0af]">{{ answered_count }} answered so far</p>
+                        <h2 id="study-progress-heading" class="font-semibold text-white">Card {{ current_index }} of {{ total }}</h2>
+                        <p class="mt-1 app-muted">{{ remaining }} remaining</p>
                     </div>
-                    <div class="text-sm app-muted">{{ total - current_index + 1 }} remaining</div>
+                    <span class="font-semibold text-sky-400">{{ progressPercent }}%</span>
                 </div>
-
-                <div class="mt-5 h-2 overflow-hidden rounded-full bg-[#12232b]">
-                    <div class="h-full rounded-full bg-[var(--app-primary)]" :style="{ width: `${(answered_count / total) * 100}%` }" />
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-800" role="progressbar" :aria-valuenow="progressPercent" aria-valuemin="0" aria-valuemax="100" aria-label="Session progress">
+                    <div class="h-full rounded-full bg-sky-500 transition-[width] motion-reduce:transition-none" :style="{ width: `${progressPercent}%` }" />
                 </div>
+            </section>
 
-                <div class="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-                    <div class="relative [perspective:1800px]">
-                        <div class="absolute inset-0 rounded-[34px] bg-[radial-gradient(circle_at_center,rgba(13,166,242,0.22),transparent_68%)] blur-2xl"></div>
-                        <button
-                            type="button"
-                            @click="isRevealed = !isRevealed"
-                            class="study-card relative h-[460px] w-full rounded-[34px] text-left transition-transform duration-700"
-                            :class="{ 'is-flipped': isRevealed }"
-                        >
-                            <div class="study-card-face study-card-front overflow-hidden rounded-[34px] border border-cyan-300/20 bg-[linear-gradient(160deg,#0da6f2_0%,#4f46e5_56%,#101c22_100%)] p-8 shadow-[0_28px_80px_rgba(13,166,242,0.25)]">
-                                <div class="flex h-full flex-col justify-between">
-                                    <div class="flex items-start justify-between gap-4">
-                                        <div>
-                                            <p class="text-xs font-black uppercase tracking-[0.28em] text-white/70">Front</p>
-                                            <p class="mt-3 max-w-sm text-3xl font-black leading-tight text-white sm:text-4xl">{{ card.front_text }}</p>
-                                        </div>
-                                        <span class="material-symbols-outlined rounded-2xl bg-white/15 p-3 text-white">style</span>
-                                    </div>
-                                    <div class="space-y-4">
-                                        <div class="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                                            <div class="h-full w-1/2 rounded-full bg-white/80"></div>
-                                        </div>
-                                        <p class="text-xs font-bold uppercase tracking-[0.24em] text-white/70">Tap or press space to flip</p>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+                <section aria-labelledby="card-side-label">
+                    <button
+                        type="button"
+                        class="study-card app-surface flex min-h-[24rem] w-full flex-col p-6 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:min-h-[28rem] sm:p-8"
+                        :class="isRevealed ? 'border-sky-500/40 bg-sky-500/5' : 'hover:border-sky-500/40'"
+                        :aria-expanded="isRevealed"
+                        aria-controls="study-card-content"
+                        @click="isRevealed = !isRevealed"
+                    >
+                        <div class="flex items-center justify-between gap-4">
+                            <p id="card-side-label" class="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">{{ isRevealed ? 'Answer' : 'Prompt' }}</p>
+                            <span class="inline-flex items-center gap-2 text-xs font-semibold app-muted"><AppIcon name="rotate" class="h-4 w-4" /> {{ isRevealed ? 'Show prompt' : 'Show answer' }}</span>
+                        </div>
+                        <div id="study-card-content" class="flex flex-1 items-center justify-center py-8" aria-live="polite">
+                            <p v-if="isRevealed" class="max-w-2xl whitespace-pre-line text-center text-xl font-semibold leading-relaxed text-white sm:text-2xl">{{ card.back_text }}</p>
+                            <p v-else class="max-w-2xl whitespace-pre-line text-center text-2xl font-bold leading-snug text-white sm:text-4xl">{{ card.front_text }}</p>
+                        </div>
+                        <p class="text-center text-xs font-semibold uppercase tracking-[0.16em] app-muted">Tap the card or press Space</p>
+                    </button>
+                </section>
 
-                            <div class="study-card-face study-card-back overflow-hidden rounded-[34px] border border-cyan-300/20 bg-[linear-gradient(160deg,#13232c_0%,#1f3842_48%,#0da6f2_100%)] p-8 shadow-[0_28px_80px_rgba(13,166,242,0.22)]">
-                                <div class="flex h-full flex-col justify-between">
-                                    <div>
-                                        <p class="text-xs font-black uppercase tracking-[0.28em] text-cyan-100/70">Back</p>
-                                        <p class="mt-4 text-lg leading-8 text-white/95 sm:text-xl">{{ card.back_text }}</p>
-                                    </div>
-                                    <div class="rounded-[28px] border border-white/15 bg-white/10 px-5 py-4 backdrop-blur">
-                                        <p class="text-xs font-black uppercase tracking-[0.24em] text-cyan-100/70">Decide now</p>
-                                        <p class="mt-2 text-sm text-white/85">Did you know it confidently, or should it come back soon?</p>
-                                    </div>
-                                </div>
-                            </div>
+                <aside class="space-y-4" aria-label="Answer controls">
+                    <div v-if="!isRevealed" class="app-surface p-5">
+                        <h2 class="font-bold text-white">Think of the answer</h2>
+                        <p class="mt-2 text-sm leading-6 app-muted">Commit to a guess before revealing the back of the card.</p>
+                        <button type="button" class="app-button-primary mt-5 w-full" @click="revealAnswer">Reveal answer</button>
+                    </div>
+
+                    <div v-else class="space-y-3">
+                        <p class="text-sm font-semibold text-white">How did you do?</p>
+                        <button type="button" class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-left hover:border-rose-400 disabled:opacity-60" :disabled="form.processing || answerLocked" @click="submitAnswer('didnt_know')">
+                            <span class="block font-bold text-rose-200">Didn’t know</span>
+                            <span class="mt-1 block text-sm text-rose-100/70">Review it again sooner</span>
+                            <span class="mt-2 block text-xs font-semibold text-rose-200/70">Press 1</span>
+                        </button>
+                        <button type="button" class="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-left hover:border-emerald-400 disabled:opacity-60" :disabled="form.processing || answerLocked" @click="submitAnswer('knew')">
+                            <span class="block font-bold text-emerald-200">Knew it</span>
+                            <span class="mt-1 block text-sm text-emerald-100/70">Space the next review out</span>
+                            <span class="mt-2 block text-xs font-semibold text-emerald-200/70">Press 2</span>
                         </button>
                     </div>
 
-                    <aside class="space-y-4">
-                        <div class="rounded-[30px] border border-[var(--app-border)] bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0)),var(--app-surface-soft)] p-6">
-                            <p class="text-xs font-black uppercase tracking-[0.24em] text-[var(--app-secondary)]">Session flow</p>
-                            <ul class="mt-4 space-y-3 text-sm leading-6 text-[var(--app-text-muted)]">
-                                <li>Reveal each answer only after you’ve committed to a guess.</li>
-                                <li>Press <span class="font-bold text-white">1</span> for “didn’t know” and <span class="font-bold text-white">2</span> for “knew it”.</li>
-                                <li>Correct answers improve mastery and earn XP.</li>
-                            </ul>
-                        </div>
-
-                        <div v-if="!isRevealed" class="rounded-[30px] border border-dashed border-[var(--app-border-strong)] bg-[var(--app-surface-soft)]/55 p-6 text-center">
-                            <button @click="isRevealed = true" class="app-button-primary w-full">
-                                Reveal answer
-                            </button>
-                            <p class="mt-4 text-xs font-bold uppercase tracking-[0.22em] text-[var(--app-text-soft)]">Press space to reveal</p>
-                        </div>
-
-                        <div v-else class="grid gap-4">
-                            <button
-                                @click="submitAnswer('didnt_know')"
-                                :disabled="form.processing"
-                                class="rounded-[30px] border border-rose-400/30 bg-[linear-gradient(145deg,rgba(251,113,133,0.2),rgba(251,113,133,0.06))] px-6 py-5 text-left transition hover:-translate-y-0.5 hover:border-rose-300 disabled:opacity-60"
-                            >
-                                <span class="block text-sm font-black uppercase tracking-[0.22em] text-rose-200">Didn’t know it</span>
-                                <span class="mt-3 block text-sm text-rose-100/75">Bring this card back soon and reinforce it again.</span>
-                            </button>
-                            <button
-                                @click="submitAnswer('knew')"
-                                :disabled="form.processing"
-                                class="rounded-[30px] border border-emerald-400/30 bg-[linear-gradient(145deg,rgba(45,212,191,0.22),rgba(45,212,191,0.08))] px-6 py-5 text-left transition hover:-translate-y-0.5 hover:border-emerald-300 disabled:opacity-60"
-                            >
-                                <span class="block text-sm font-black uppercase tracking-[0.22em] text-emerald-200">I knew it</span>
-                                <span class="mt-3 block text-sm text-emerald-100/75">Earn XP, strengthen recall, and push this further out.</span>
-                            </button>
-                        </div>
-                    </aside>
-                </div>
+                    <p v-if="form.errors.card_id || form.errors.result" class="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-200" role="alert">{{ form.errors.card_id || form.errors.result }}</p>
+                    <p v-if="form.processing" class="text-center text-sm app-muted" aria-live="polite">Saving answer…</p>
+                </aside>
             </div>
         </main>
     </div>
 </template>
 
 <style scoped>
-.study-card {
-    transform-style: preserve-3d;
-}
-
-.study-card.is-flipped {
-    transform: rotateY(180deg);
-}
-
-.study-card-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-
-.study-card-back {
-    transform: rotateY(180deg);
+@media (prefers-reduced-motion: reduce) {
+    .study-card,
+    .study-card * {
+        transition-duration: 0.01ms !important;
+    }
 }
 </style>

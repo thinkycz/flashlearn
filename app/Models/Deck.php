@@ -17,7 +17,6 @@ class Deck extends Model
         'category',
         'visibility',
         'cover_image',
-        'favorites_count',
     ];
 
     public function user()

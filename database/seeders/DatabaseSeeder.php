@@ -42,14 +42,13 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Essential medical roots, prefixes, and suffixes for nursing students.',
                 'category' => 'Science',
                 'visibility' => 'public',
-                'favorites_count' => 124,
                 'cards' => [
                     ['front' => 'Cardio-', 'back' => 'Heart'],
                     ['front' => 'Derma-', 'back' => 'Skin'],
                     ['front' => 'Gastro-', 'back' => 'Stomach'],
                     ['front' => 'Osteo-', 'back' => 'Bone'],
                     ['front' => 'Neuro-', 'back' => 'Nerve'],
-                ]
+                ],
             ],
             [
                 'user_id' => $otherUser->id,
@@ -57,14 +56,13 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Basic vocabulary for the N5 exam.',
                 'category' => 'Languages',
                 'visibility' => 'public',
-                'favorites_count' => 89,
                 'cards' => [
                     ['front' => 'Cat (Neko)', 'back' => '猫'],
                     ['front' => 'Dog (Inu)', 'back' => '犬'],
                     ['front' => 'Water (Mizu)', 'back' => '水'],
                     ['front' => 'Tree (Ki)', 'back' => '木'],
                     ['front' => 'Book (Hon)', 'back' => '本'],
-                ]
+                ],
             ],
             [
                 'user_id' => $demoUser->id,
@@ -72,12 +70,11 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Fundamental concepts of HTML, CSS, and JS.',
                 'category' => 'Technology',
                 'visibility' => 'public',
-                'favorites_count' => 12,
                 'cards' => [
                     ['front' => 'What does HTML stand for?', 'back' => 'HyperText Markup Language'],
                     ['front' => 'What does CSS stand for?', 'back' => 'Cascading Style Sheets'],
                     ['front' => 'Difference between let and var?', 'back' => 'let is block-scoped, var is function-scoped.'],
-                ]
+                ],
             ],
             [
                 'user_id' => $demoUser->id,
@@ -85,11 +82,10 @@ class DatabaseSeeder extends Seeder
                 'description' => 'My personal ideas.',
                 'category' => 'Other',
                 'visibility' => 'private',
-                'favorites_count' => 0,
                 'cards' => [
                     ['front' => 'Idea 1', 'back' => 'A flashcard app'],
                     ['front' => 'Idea 2', 'back' => 'A habit tracker'],
-                ]
+                ],
             ],
             [
                 'user_id' => $otherUser->id,
@@ -97,14 +93,13 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Learn the capital cities of countries around the world.',
                 'category' => 'Geography',
                 'visibility' => 'public',
-                'favorites_count' => 340,
                 'cards' => [
                     ['front' => 'France', 'back' => 'Paris'],
                     ['front' => 'Japan', 'back' => 'Tokyo'],
                     ['front' => 'Australia', 'back' => 'Canberra'],
                     ['front' => 'Brazil', 'back' => 'Brasília'],
                     ['front' => 'Canada', 'back' => 'Ottawa'],
-                ]
+                ],
             ],
             [
                 'user_id' => $otherUser->id,
@@ -112,12 +107,11 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Key artists and masterpieces of the Renaissance period.',
                 'category' => 'Art',
                 'visibility' => 'public',
-                'favorites_count' => 56,
                 'cards' => [
                     ['front' => 'Who painted the Mona Lisa?', 'back' => 'Leonardo da Vinci'],
                     ['front' => 'Who sculpted David?', 'back' => 'Michelangelo'],
                     ['front' => 'Who painted The School of Athens?', 'back' => 'Raphael'],
-                ]
+                ],
             ],
             [
                 'user_id' => $otherUser->id,
@@ -125,25 +119,23 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Memorize the structures of organic functional groups.',
                 'category' => 'Science',
                 'visibility' => 'public',
-                'favorites_count' => 450,
                 'cards' => [
                     ['front' => '-OH', 'back' => 'Hydroxyl (Alcohol)'],
                     ['front' => '-COOH', 'back' => 'Carboxyl (Carboxylic acid)'],
                     ['front' => '-NH2', 'back' => 'Amino (Amine)'],
                     ['front' => '-C=O (terminal)', 'back' => 'Aldehyde'],
-                ]
-            ]
+                ],
+            ],
         ];
 
         foreach ($decksData as $d) {
             $deck = Deck::create([
                 'user_id' => $d['user_id'],
                 'title' => $d['title'],
-                'slug' => Str::slug($d['title']) . '-' . uniqid(),
+                'slug' => Str::slug($d['title']).'-'.uniqid(),
                 'description' => $d['description'],
                 'category' => $d['category'],
                 'visibility' => $d['visibility'],
-                'favorites_count' => $d['favorites_count'],
             ]);
 
             foreach ($d['cards'] as $index => $c) {
@@ -180,6 +172,8 @@ class DatabaseSeeder extends Seeder
                 StudySessionAnswer::create([
                     'study_session_id' => $session->id,
                     'card_id' => $card->id,
+                    'front_text' => $card->front_text,
+                    'back_text' => $card->back_text,
                     'result' => $result,
                     'answered_at' => now()->subMinutes(60 - $index),
                 ]);

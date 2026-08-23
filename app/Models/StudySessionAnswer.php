@@ -12,6 +12,8 @@ class StudySessionAnswer extends Model
     protected $fillable = [
         'study_session_id',
         'card_id',
+        'front_text',
+        'back_text',
         'result',
         'answered_at',
     ];

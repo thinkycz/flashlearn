@@ -14,6 +14,10 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
+    ariaLabel: {
+        type: String,
+        default: 'Dialog',
+    },
 });
 
 const emit = defineEmits(['close']);
@@ -78,6 +82,7 @@ const maxWidthClass = computed(() => {
     <dialog
         class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent"
         ref="dialog"
+        :aria-label="ariaLabel"
     >
         <div
             class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"
@@ -96,9 +101,7 @@ const maxWidthClass = computed(() => {
                     class="fixed inset-0 transform transition-all"
                     @click="close"
                 >
-                    <div
-                        class="absolute inset-0 bg-gray-500 opacity-75 dark:bg-gray-900"
-                    />
+                    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" />
                 </div>
             </Transition>
 
@@ -112,7 +115,8 @@ const maxWidthClass = computed(() => {
             >
                 <div
                     v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:mx-auto sm:w-full dark:bg-gray-800"
+                    class="mb-6 transform overflow-hidden border border-[var(--app-border)] bg-[var(--app-surface)] shadow-2xl transition-all sm:mx-auto sm:w-full"
+                    style="border-radius: var(--app-radius-lg)"
                     :class="maxWidthClass"
                 >
                     <slot v-if="showSlot" />

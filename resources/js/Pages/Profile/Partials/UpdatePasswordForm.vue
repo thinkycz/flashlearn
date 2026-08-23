@@ -37,12 +37,11 @@ const updatePassword = () => {
     <section>
         <header>
             <h2 class="text-xl font-bold text-white">
-                Update Password
+                Update password
             </h2>
 
             <p class="mt-2 text-sm text-[var(--app-text-muted)]">
-                Ensure your account is using a long, random password to stay
-                secure.
+                Use a long password that you do not reuse elsewhere.
             </p>
         </header>
 
@@ -57,6 +56,7 @@ const updatePassword = () => {
                     type="password"
                     class="mt-1 block w-full"
                     autocomplete="current-password"
+                    :aria-invalid="Boolean(form.errors.current_password)"
                 />
 
                 <InputError
@@ -75,6 +75,7 @@ const updatePassword = () => {
                     type="password"
                     class="mt-1 block w-full"
                     autocomplete="new-password"
+                    :aria-invalid="Boolean(form.errors.password)"
                 />
 
                 <InputError :message="form.errors.password" class="mt-2" />
@@ -92,6 +93,7 @@ const updatePassword = () => {
                     type="password"
                     class="mt-1 block w-full"
                     autocomplete="new-password"
+                    :aria-invalid="Boolean(form.errors.password_confirmation)"
                 />
 
                 <InputError

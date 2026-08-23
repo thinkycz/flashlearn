@@ -22,9 +22,9 @@ const submit = () => {
         <Head title="Confirm Password" />
 
         <div class="space-y-3">
-            <h1 class="text-3xl font-black tracking-tight text-white">Confirm your password</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Confirm your password</h1>
             <p class="text-sm leading-7 text-[var(--app-text-muted)]">
-                This is a secure area of the application. Please confirm your password before continuing.
+                Enter your password once more before continuing to this protected action.
             </p>
         </div>
 
@@ -39,12 +39,14 @@ const submit = () => {
                     required
                     autocomplete="current-password"
                     autofocus
+                    :aria-invalid="Boolean(form.errors.password)"
                 />
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
 
-            <div class="flex justify-end">
+            <div>
                 <PrimaryButton
+                    class="w-full"
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >

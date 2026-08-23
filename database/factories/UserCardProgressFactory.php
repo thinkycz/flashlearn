@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\UserCardProgress;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\UserCardProgress>
+ * @extends Factory<UserCardProgress>
  */
 class UserCardProgressFactory extends Factory
 {

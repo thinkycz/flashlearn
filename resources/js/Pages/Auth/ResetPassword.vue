@@ -36,7 +36,7 @@ const submit = () => {
         <Head title="Reset Password" />
 
         <div class="space-y-3">
-            <h1 class="text-3xl font-black tracking-tight text-white">Choose a new password</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Choose a new password</h1>
             <p class="text-sm leading-7 text-[var(--app-text-muted)]">
                 Set a strong password for your FlashLearn account.
             </p>
@@ -53,7 +53,8 @@ const submit = () => {
                     v-model="form.email"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="email"
+                    :aria-invalid="Boolean(form.errors.email)"
                 />
 
                 <InputError class="mt-2" :message="form.errors.email" />
@@ -69,6 +70,7 @@ const submit = () => {
                     v-model="form.password"
                     required
                     autocomplete="new-password"
+                    :aria-invalid="Boolean(form.errors.password)"
                 />
 
                 <InputError class="mt-2" :message="form.errors.password" />
@@ -87,6 +89,7 @@ const submit = () => {
                     v-model="form.password_confirmation"
                     required
                     autocomplete="new-password"
+                    :aria-invalid="Boolean(form.errors.password_confirmation)"
                 />
 
                 <InputError
@@ -95,8 +98,9 @@ const submit = () => {
                 />
             </div>
 
-            <div class="flex items-center justify-end">
+            <div>
                 <PrimaryButton
+                    class="w-full"
                     :class="{ 'opacity-25': form.processing }"
                     :disabled="form.processing"
                 >

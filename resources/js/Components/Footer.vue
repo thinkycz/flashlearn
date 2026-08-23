@@ -1,53 +1,37 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+
+const year = new Date().getFullYear();
 </script>
 
 <template>
-    <footer class="border-t border-[var(--app-border)] bg-[#0f1a20]">
-        <div class="app-container py-10">
-            <div class="grid gap-8 md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr]">
-                <div>
-                    <Link :href="route('home')" class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/5 p-1 ring-1 ring-white/10">
-                            <ApplicationLogo class="h-full w-full" />
-                        </span>
-                        <span class="text-lg font-black tracking-tight text-white">FlashLearn</span>
-                    </Link>
-                    <p class="mt-4 max-w-sm text-sm text-[var(--app-text-muted)]">
-                        Build decks, study with spaced repetition, and keep every learning streak moving in one calm, focused workspace.
-                    </p>
-                </div>
-
-                <div class="text-sm">
-                    <h3 class="font-bold text-white">Explore</h3>
-                    <div class="mt-4 space-y-3 text-[var(--app-text-muted)]">
-                        <Link :href="route('public.decks.index')" class="block transition hover:text-white">Community</Link>
-                        <Link :href="route('home')" class="block transition hover:text-white">Landing</Link>
-                    </div>
-                </div>
-
-                <div class="text-sm">
-                    <h3 class="font-bold text-white">Product</h3>
-                    <div class="mt-4 space-y-3 text-[var(--app-text-muted)]">
-                        <Link :href="$page.props.auth.user ? route('dashboard') : route('login')" class="block transition hover:text-white">Dashboard</Link>
-                        <Link :href="$page.props.auth.user ? route('decks.index') : route('register')" class="block transition hover:text-white">My Decks</Link>
-                    </div>
-                </div>
-
-                <div class="text-sm">
-                    <h3 class="font-bold text-white">Account</h3>
-                    <div class="mt-4 space-y-3 text-[var(--app-text-muted)]">
-                        <Link v-if="$page.props.auth.user" :href="route('profile.show', $page.props.auth.user.id)" class="block transition hover:text-white">Profile</Link>
-                        <Link v-if="$page.props.auth.user" :href="route('profile.edit')" class="block transition hover:text-white">Settings</Link>
-                        <Link v-else :href="route('login')" class="block transition hover:text-white">Log in</Link>
-                    </div>
-                </div>
+    <footer class="border-t border-[var(--app-border)] bg-[#0a151b]">
+        <div class="app-container flex flex-col gap-8 py-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <Link :href="route('home')" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="FlashLearn home">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 p-0.5 ring-1 ring-white/10">
+                        <ApplicationLogo class="h-full w-full" />
+                    </span>
+                    <span class="text-lg font-extrabold tracking-tight text-white">FlashLearn</span>
+                </Link>
+                <p class="mt-3 max-w-md text-sm leading-6 text-[var(--app-text-muted)]">
+                    Create flashcard decks, review what is due, and keep learning at a steady pace.
+                </p>
             </div>
 
-            <div class="mt-10 flex flex-col gap-3 border-t border-[var(--app-border)] pt-6 text-sm text-[var(--app-text-soft)] md:flex-row md:items-center md:justify-between">
-                <p>© 2026 FlashLearn. One unified study experience.</p>
-                <p>Built for flashcards, mastery, and long-term recall.</p>
+            <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-[var(--app-text-muted)]">
+                <Link :href="route('public.decks.index')" class="transition hover:text-white">Browse decks</Link>
+                <Link :href="$page.props.auth?.user ? route('dashboard') : route('login')" class="transition hover:text-white">
+                    {{ $page.props.auth?.user ? 'Dashboard' : 'Log in' }}
+                </Link>
+                <Link v-if="!$page.props.auth?.user" :href="route('register')" class="transition hover:text-white">Create account</Link>
+            </nav>
+        </div>
+
+        <div class="border-t border-[var(--app-border)]">
+            <div class="app-container py-5 text-xs text-[var(--app-text-soft)]">
+                © {{ year }} FlashLearn
             </div>
         </div>
     </footer>

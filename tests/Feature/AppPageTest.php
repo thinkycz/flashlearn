@@ -6,8 +6,8 @@ use App\Models\Card;
 use App\Models\Deck;
 use App\Models\StudySession;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AppPageTest extends TestCase
@@ -62,5 +62,65 @@ class AppPageTest extends TestCase
             ->where('recentSessions', [])
             ->where('studyDays', [])
         );
+    }
+
+    public function test_dashboard_recommendations_exclude_own_and_favorited_decks_and_recent_study_is_deduplicated(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $ownDeck = Deck::factory()->create([
+            'user_id' => $user->id,
+            'visibility' => 'public',
+        ]);
+        $favoritedDeck = Deck::factory()->create([
+            'user_id' => $otherUser->id,
+            'visibility' => 'public',
+        ]);
+        $recommendedDeck = Deck::factory()->create([
+            'user_id' => $otherUser->id,
+            'visibility' => 'public',
+        ]);
+        $recommendedDeckTwo = Deck::factory()->create([
+            'user_id' => $otherUser->id,
+            'visibility' => 'public',
+        ]);
+
+        $user->favorites()->attach($favoritedDeck->id);
+
+        StudySession::factory()->create([
+            'user_id' => $user->id,
+            'deck_id' => $recommendedDeck->id,
+            'started_at' => now()->subHour(),
+        ]);
+        StudySession::factory()->create([
+            'user_id' => $user->id,
+            'deck_id' => $recommendedDeck->id,
+            'started_at' => now()->subMinutes(20),
+        ]);
+        StudySession::factory()->create([
+            'user_id' => $user->id,
+            'deck_id' => $recommendedDeckTwo->id,
+            'started_at' => now()->subMinutes(10),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertInertia(function (Assert $page) use ($ownDeck, $favoritedDeck, $recommendedDeck, $recommendedDeckTwo) {
+            $props = $page->toArray()['props'];
+            $recommendedIds = collect($props['recommendedDecks'])->pluck('id');
+            $recentDeckIds = collect($props['recentDecks'])->pluck('id');
+
+            $this->assertSame(1, $props['stats']['decks_count']);
+            $this->assertSame(1, $props['stats']['favorites_count']);
+            $this->assertTrue($recentDeckIds->contains($recommendedDeck->id));
+            $this->assertTrue($recentDeckIds->contains($recommendedDeckTwo->id));
+            $this->assertFalse($recommendedIds->contains($ownDeck->id));
+            $this->assertFalse($recommendedIds->contains($favoritedDeck->id));
+            $this->assertTrue($recommendedIds->contains($recommendedDeck->id));
+            $this->assertTrue($recommendedIds->contains($recommendedDeckTwo->id));
+            $this->assertCount($recentDeckIds->unique()->count(), $props['recentDecks']);
+        });
     }
 }
